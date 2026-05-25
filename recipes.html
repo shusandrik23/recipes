@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мои рецепты</title>
+  <style>
+    :root {
+      --bg: #fff4e6;
+      --surface: #fffaf2;
+      --ink: #3a2a1f;
+      --muted: #8a6c58;
+      --line: #ead4be;
+      --accent: #d98545;
+      --accent-dark: #9e5630;
+      --accent-soft: #ffead5;
+      --danger: #b5584b;
+      --shadow: 0 16px 38px rgba(118, 74, 39, 0.13);
+      font-family: "Comic Sans MS", "Comic Sans", cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(255, 246, 232, 0.8), rgba(255, 237, 214, 0.54)),
+        linear-gradient(180deg, rgba(255, 250, 242, 0.36), rgba(255, 244, 230, 0.88)),
+        url("assets/background.jpg"),
+        var(--bg);
+      background-attachment: fixed;
+      background-position: center;
+      background-size: cover;
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #f2a75f, #d98545);
+      color: #fff;
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(86px, 1fr));
+      gap: 10px;
+      min-width: 310px;
+    }
+
+    .stat {
+      padding: 12px;
+      border: 1px solid rgba(234, 212, 190, 0.82);
+      border-radius: 8px;
+      background: rgba(255, 250, 242, 0.72);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid rgba(234, 212, 190, 0.95);
+      border-radius: 8px;
+      background: rgba(255, 250, 242, 0.84);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .wizard {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      min-height: 430px;
+    }
+
+    .wizard-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+      padding: 34px;
+      background: rgba(126, 79, 48, 0.86);
+      color: #fff;
+    }
+
+    .wizard-side p {
+      max-width: 420px;
+      margin-top: 14px;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.65;
+    }
+
+    .recent-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .recent-item {
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .recent-item span {
+      display: block;
+      margin-top: 5px;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+    }
+
+    .wizard-main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 34px;
+    }
+
+    .step-label {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .choice {
+      display: flex;
+      min-height: 150px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 252, 247, 0.92);
+      color: var(--ink);
+      text-align: left;
+      transition: 180ms ease;
+    }
+
+    .choice:hover,
+    .choice:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 10px 26px rgba(217, 133, 69, 0.16);
+      outline: 0;
+      transform: translateY(-1px);
+    }
+
+    .choice-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .choice strong {
+      display: block;
+      font-size: 20px;
+    }
+
+    .choice span span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      outline: 0;
+      transition: 160ms ease;
+    }
+
+    input,
+    select {
+      min-height: 44px;
+      padding: 0 12px;
+    }
+
+    textarea {
+      min-height: 94px;
+      padding: 12px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(217, 133, 69, 0.16);
+    }
+
+    .checkline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      color: var(--ink);
+      font-weight: 750;
+    }
+
+    .checkline input {
+      width: 18px;
+      height: 18px;
+      min-height: 0;
+      accent-color: var(--accent);
+    }
+
+    .actions,
+    .tag-cloud,
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .actions {
+      gap: 10px;
+    }
+
+    .tag-cloud {
+      min-height: 34px;
+    }
+
+    .tag-button,
+    .tag-pill,
+    .badge {
+      width: fit-content;
+      border-radius: 7px;
+      padding: 6px 10px;
+      background: #fff0dd;
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .tag-button {
+      border: 1px solid var(--line);
+    }
+
+    .tag-button.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .primary-btn,
+    .ghost-btn,
+    .danger-btn,
+    .link-btn,
+    .segmented button {
+      min-height: 40px;
+      border-radius: 7px;
+      padding: 0 14px;
+      font-weight: 750;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .ghost-btn {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--accent-dark);
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      background: #fff8ee;
+      color: var(--accent-dark);
+      text-decoration: none;
+    }
+
+    .danger-btn {
+      border: 1px solid #ecc2bd;
+      background: #fff2f0;
+      color: var(--danger);
+    }
+
+    .library {
+      display: none;
+    }
+
+    .library.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 250, 242, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    .segmented {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .segmented button {
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      padding: 18px;
+    }
+
+    .recipe {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) minmax(135px, 160px) minmax(96px, 120px) minmax(150px, 0.85fr) minmax(190px, 1fr) minmax(100px, 120px) auto;
+      gap: 12px;
+      align-items: start;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 252, 247, 0.93);
+    }
+
+    .recipe-title {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .recipe-title strong {
+      overflow-wrap: anywhere;
+      font-size: 18px;
+    }
+
+    .empty {
+      padding: 52px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--ink);
+      font-size: 22px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .topbar,
+      .wizard {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        min-width: 0;
+      }
+
+      .recipe {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100% - 20px, 1120px);
+        padding-top: 18px;
+      }
+
+      .wizard-side,
+      .wizard-main {
+        padding: 22px;
+      }
+
+      .choice-grid,
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+      }
+
+      .segmented,
+      .toolbar .primary-btn,
+      .toolbar .ghost-btn {
+        width: 100%;
+      }
+
+      .segmented button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div>
+          <h1>Мои рецепты</h1>
+          <p class="subtitle">Сохраняйте блюда, идеи, ингредиенты, теги и маленькие кулинарные победы.</p>
+        </div>
+      </div>
+      <section class="stats" aria-label="Статистика">
+        <div class="stat">
+          <strong id="totalCount">0</strong>
+          <span>всего</span>
+        </div>
+        <div class="stat">
+          <strong id="cookedCount">0</strong>
+          <span>готовил</span>
+        </div>
+        <div class="stat">
+          <strong id="wantCount">0</strong>
+          <span>хочу</span>
+        </div>
+      </section>
+    </header>
+
+    <section id="wizard" class="panel wizard" aria-live="polite">
+      <aside class="wizard-side">
+        <div>
+          <p class="step-label">Кулинарная тетрадь</p>
+          <h2>Записывайте рецепты, которые хочется повторить.</h2>
+          <p>Можно хранить ингредиенты, шаги, теги, оценку, комментарий и отметить рецепт как семейный.</p>
+        </div>
+        <div>
+          <p class="step-label">Последние рецепты</p>
+          <div id="recentList" class="recent-list"></div>
+        </div>
+      </aside>
+
+      <div class="wizard-main">
+        <div id="actionStep">
+          <p class="step-label">Шаг 1</p>
+          <h2>Что сделать?</h2>
+          <div class="choice-grid">
+            <button class="choice" type="button" data-action="add">
+              <span class="choice-icon" aria-hidden="true">+</span>
+              <span>
+                <strong>Добавить рецепт</strong>
+                <span>Записать блюдо, ингредиенты, шаги, теги и заметки.</span>
+              </span>
+            </button>
+            <button class="choice" type="button" data-action="view">
+              <span class="choice-icon" aria-hidden="true">≡</span>
+              <span>
+                <strong>Посмотреть рецепты</strong>
+                <span>Открыть список и быстро обновить сохраненные рецепты.</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <form id="addForm" class="form hidden">
+          <div>
+            <p class="step-label">Добавление</p>
+            <h2>Новый рецепт</h2>
+          </div>
+          <div class="field">
+            <label for="recipeTitle">Название рецепта</label>
+            <input id="recipeTitle" type="text" autocomplete="off" required>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="recipeCategory">Категория</label>
+              <select id="recipeCategory">
+                <option value="breakfast">Завтрак</option>
+                <option value="lunch">Обед</option>
+                <option value="dinner">Ужин</option>
+                <option value="dessert">Десерт</option>
+                <option value="snack">Перекус</option>
+                <option value="drink">Напиток</option>
+                <option value="other">Другое</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="recipeStatus">Статус</label>
+              <select id="recipeStatus">
+                <option value="cooked">Готовил</option>
+                <option value="want">Хочу приготовить</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="recipeRating">Оценка</label>
+              <select id="recipeRating"></select>
+            </div>
+            <div class="field">
+              <label for="recipeTime">Время приготовления</label>
+              <input id="recipeTime" type="text" autocomplete="off" placeholder="Например: 35 минут">
+            </div>
+          </div>
+          <label class="checkline">
+            <input id="familyRecipe" type="checkbox">
+            Подходит для семейного ужина
+          </label>
+          <div class="field">
+            <label for="recipeIngredients">Ингредиенты</label>
+            <textarea id="recipeIngredients" placeholder="Например: рис, овощи, сыр..."></textarea>
+          </div>
+          <div class="field">
+            <label for="recipeLink">Ссылка на рецепт</label>
+            <input id="recipeLink" type="url" autocomplete="off" placeholder="https://example.com/recipe">
+          </div>
+          <div class="field">
+            <label for="recipeSteps">Краткие шаги</label>
+            <textarea id="recipeSteps" placeholder="Например: нарезать, смешать, запечь..."></textarea>
+          </div>
+          <div class="field">
+            <label for="recipeTags">Теги</label>
+            <input id="recipeTags" type="text" autocomplete="off" placeholder="Например: быстро, сладкое, суп">
+            <div id="tagCloud" class="tag-cloud" aria-label="Облако тегов"></div>
+          </div>
+          <div class="field">
+            <label for="recipeComment">Комментарий</label>
+            <textarea id="recipeComment" placeholder="Что получилось, что поменять в следующий раз..."></textarea>
+          </div>
+          <div class="actions">
+            <button class="primary-btn" type="submit">Сохранить</button>
+            <button id="cancelAdd" class="ghost-btn" type="button">Назад</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="library" class="panel library" aria-live="polite">
+      <div class="toolbar">
+        <div class="segmented" aria-label="Фильтр статуса">
+          <button type="button" data-status-filter="all" class="active">Все</button>
+          <button type="button" data-status-filter="cooked">Готовил</button>
+          <button type="button" data-status-filter="want">Хочу</button>
+        </div>
+        <div class="segmented" aria-label="Фильтр категории">
+          <button type="button" data-category-filter="all" class="active">Все категории</button>
+          <button type="button" data-category-filter="breakfast">Завтрак</button>
+          <button type="button" data-category-filter="dinner">Ужин</button>
+          <button type="button" data-category-filter="dessert">Десерт</button>
+        </div>
+        <div class="actions">
+          <button id="addFromList" class="primary-btn" type="button">+ Добавить</button>
+          <button id="exportButton" class="ghost-btn" type="button">Экспорт</button>
+          <button id="homeButton" class="ghost-btn" type="button">В начало</button>
+        </div>
+      </div>
+      <div id="recipesList" class="list"></div>
+    </section>
+  </main>
+
+  <script>
+    const storageKey = "recipesLibrary.v1";
+    const categoryLabels = {
+      breakfast: "Завтрак",
+      lunch: "Обед",
+      dinner: "Ужин",
+      dessert: "Десерт",
+      snack: "Перекус",
+      drink: "Напиток",
+      other: "Другое"
+    };
+    const statusLabels = {
+      cooked: "Готовил",
+      want: "Хочу приготовить"
+    };
+
+    const state = {
+      statusFilter: "all",
+      categoryFilter: "all",
+      recipes: loadRecipes()
+    };
+
+    const wizard = document.querySelector("#wizard");
+    const library = document.querySelector("#library");
+    const actionStep = document.querySelector("#actionStep");
+    const addForm = document.querySelector("#addForm");
+    const recipeTitle = document.querySelector("#recipeTitle");
+    const recipeCategory = document.querySelector("#recipeCategory");
+    const recipeStatus = document.querySelector("#recipeStatus");
+    const recipeRating = document.querySelector("#recipeRating");
+    const recipeTime = document.querySelector("#recipeTime");
+    const familyRecipe = document.querySelector("#familyRecipe");
+    const recipeIngredients = document.querySelector("#recipeIngredients");
+    const recipeLink = document.querySelector("#recipeLink");
+    const recipeSteps = document.querySelector("#recipeSteps");
+    const recipeTags = document.querySelector("#recipeTags");
+    const tagCloud = document.querySelector("#tagCloud");
+    const recipeComment = document.querySelector("#recipeComment");
+    const recipesList = document.querySelector("#recipesList");
+    const recentList = document.querySelector("#recentList");
+
+    document.querySelectorAll("[data-action]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.dataset.action === "add") {
+          showAddForm();
+        } else {
+          showLibrary();
+        }
+      });
+    });
+
+    document.querySelector("#cancelAdd").addEventListener("click", showHome);
+    document.querySelector("#homeButton").addEventListener("click", showHome);
+    document.querySelector("#addFromList").addEventListener("click", showAddForm);
+    document.querySelector("#exportButton").addEventListener("click", exportRecipes);
+    recipeTags.addEventListener("input", renderTagCloud);
+
+    document.querySelectorAll("[data-status-filter]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.statusFilter = button.dataset.statusFilter;
+        renderLibrary();
+      });
+    });
+
+    document.querySelectorAll("[data-category-filter]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.categoryFilter = button.dataset.categoryFilter;
+        renderLibrary();
+      });
+    });
+
+    addForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const title = recipeTitle.value.trim();
+      if (!title) {
+        recipeTitle.focus();
+        return;
+      }
+
+      state.recipes.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        title,
+        category: recipeCategory.value,
+        status: recipeStatus.value,
+        rating: recipeRating.value,
+        time: recipeTime.value.trim(),
+        family: familyRecipe.checked,
+        ingredients: recipeIngredients.value.trim(),
+        link: recipeLink.value.trim(),
+        steps: recipeSteps.value.trim(),
+        tags: parseTags(recipeTags.value),
+        comment: recipeComment.value.trim(),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      });
+
+      saveRecipes();
+      addForm.reset();
+      showLibrary();
+    });
+
+    function loadRecipes() {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey)) || [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveRecipes() {
+      localStorage.setItem(storageKey, JSON.stringify(state.recipes));
+      renderStats();
+      renderRecent();
+      if (!addForm.classList.contains("hidden")) renderTagCloud();
+    }
+
+    function showAddForm() {
+      wizard.classList.remove("hidden");
+      library.classList.remove("active");
+      actionStep.classList.add("hidden");
+      addForm.classList.remove("hidden");
+      recipeRating.innerHTML = ratingOptions();
+      recipeTags.value = "";
+      renderTagCloud();
+      recipeTitle.focus();
+    }
+
+    function showLibrary() {
+      state.statusFilter = "all";
+      state.categoryFilter = "all";
+      wizard.classList.add("hidden");
+      library.classList.add("active");
+      renderLibrary();
+    }
+
+    function showHome() {
+      wizard.classList.remove("hidden");
+      library.classList.remove("active");
+      actionStep.classList.remove("hidden");
+      addForm.classList.add("hidden");
+    }
+
+    function renderLibrary() {
+      document.querySelectorAll("[data-status-filter]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.statusFilter === state.statusFilter);
+      });
+      document.querySelectorAll("[data-category-filter]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.categoryFilter === state.categoryFilter);
+      });
+
+      const current = state.recipes.filter((recipe) => {
+        const statusMatch = state.statusFilter === "all" || recipe.status === state.statusFilter;
+        const categoryMatch = state.categoryFilter === "all" || recipe.category === state.categoryFilter;
+        return statusMatch && categoryMatch;
+      });
+
+      if (!current.length) {
+        recipesList.innerHTML = `
+          <div class="empty">
+            <strong>Рецептов пока нет</strong>
+            <p>Добавьте первый рецепт, и он появится в списке.</p>
+          </div>
+        `;
+        return;
+      }
+
+      recipesList.innerHTML = current.map((recipe) => recipeTemplate(recipe)).join("");
+      recipesList.querySelectorAll("[data-update]").forEach((control) => {
+        control.addEventListener("change", updateRecipeFromControl);
+        control.addEventListener("input", updateRecipeFromControl);
+      });
+      recipesList.querySelectorAll("[data-delete]").forEach((button) => {
+        button.addEventListener("click", () => deleteRecipe(button.dataset.delete));
+      });
+    }
+
+    function recipeTemplate(recipe) {
+      return `
+        <article class="recipe">
+          <div class="recipe-title">
+            <span class="badge">${categoryLabels[recipe.category] || "Другое"}</span>
+            <strong>${escapeHtml(recipe.title)}</strong>
+            ${recipe.family ? '<span class="badge">Семейный рецепт</span>' : ""}
+            ${tagListTemplate(recipe.tags)}
+          </div>
+          <div class="field">
+            <label for="status-${recipe.id}">Статус</label>
+            <select id="status-${recipe.id}" data-update="status" data-id="${recipe.id}">
+              <option value="cooked" ${recipe.status === "cooked" ? "selected" : ""}>Готовил</option>
+              <option value="want" ${recipe.status === "want" ? "selected" : ""}>Хочу приготовить</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rating-${recipe.id}">Оценка</label>
+            <select id="rating-${recipe.id}" data-update="rating" data-id="${recipe.id}">
+              ${ratingOptions(recipe.rating)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="tags-${recipe.id}">Теги</label>
+            <input id="tags-${recipe.id}" data-update="tags" data-id="${recipe.id}" value="${escapeHtml((recipe.tags || []).join(", "))}" placeholder="через запятую">
+          </div>
+          <div class="field">
+            <label for="link-${recipe.id}">Ссылка</label>
+            <input id="link-${recipe.id}" data-update="link" data-id="${recipe.id}" value="${escapeHtml(recipe.link || "")}" placeholder="https://...">
+            ${recipe.link ? `<a class="link-btn" href="${escapeAttribute(recipe.link)}" target="_blank" rel="noopener noreferrer">Открыть</a>` : ""}
+          </div>
+          <div class="field">
+            <label for="comment-${recipe.id}">Комментарий</label>
+            <textarea id="comment-${recipe.id}" data-update="comment" data-id="${recipe.id}" placeholder="Заметка">${escapeHtml(recipe.comment || "")}</textarea>
+          </div>
+          <label class="checkline">
+            <input type="checkbox" data-update="family" data-id="${recipe.id}" ${recipe.family ? "checked" : ""}>
+            Семейный
+          </label>
+          <button class="danger-btn" type="button" data-delete="${recipe.id}">Удалить</button>
+        </article>
+      `;
+    }
+
+    function updateRecipeFromControl(event) {
+      const id = event.target.dataset.id;
+      const field = event.target.dataset.update;
+      const recipe = state.recipes.find((item) => item.id === id);
+      if (!recipe) return;
+      if (field === "family") {
+        recipe.family = event.target.checked;
+      } else if (field === "tags") {
+        recipe.tags = parseTags(event.target.value);
+      } else {
+        recipe[field] = event.target.value;
+      }
+      recipe.updatedAt = new Date().toISOString();
+      saveRecipes();
+    }
+
+    function deleteRecipe(id) {
+      const recipe = state.recipes.find((item) => item.id === id);
+      const title = recipe ? recipe.title : "этот рецепт";
+      if (!confirm(`Удалить "${title}"?`)) return;
+      state.recipes = state.recipes.filter((item) => item.id !== id);
+      saveRecipes();
+      renderLibrary();
+    }
+
+    function exportRecipes() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        app: "Мои рецепты",
+        version: 1,
+        recipes: state.recipes
+      };
+      const file = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      const date = new Date().toISOString().slice(0, 10);
+      link.href = URL.createObjectURL(file);
+      link.download = `recipes-${date}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function renderStats() {
+      document.querySelector("#totalCount").textContent = state.recipes.length;
+      document.querySelector("#cookedCount").textContent = state.recipes.filter((recipe) => recipe.status === "cooked").length;
+      document.querySelector("#wantCount").textContent = state.recipes.filter((recipe) => recipe.status === "want").length;
+    }
+
+    function renderRecent() {
+      const recent = [...state.recipes]
+        .sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt))
+        .slice(0, 3);
+
+      if (!recent.length) {
+        recentList.innerHTML = '<div class="recent-item"><span>Пока нет рецептов</span></div>';
+        return;
+      }
+
+      recentList.innerHTML = recent.map((recipe) => `
+        <div class="recent-item">
+          <strong>${escapeHtml(recipe.title)}</strong>
+          <span>${categoryLabels[recipe.category] || "Другое"} · ${statusLabels[recipe.status] || "Без статуса"}${recipe.rating ? ` · ${recipe.rating}/10` : ""}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderTagCloud() {
+      const tags = getUsedTags();
+      if (!tags.length) {
+        tagCloud.innerHTML = '<span class="tag-pill">Пока нет тегов</span>';
+        return;
+      }
+
+      const selected = new Set(parseTags(recipeTags.value).map((tag) => tag.toLowerCase()));
+      tagCloud.innerHTML = tags.map((tag) => `
+        <button class="tag-button ${selected.has(tag.toLowerCase()) ? "active" : ""}" type="button" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>
+      `).join("");
+      tagCloud.querySelectorAll("[data-tag]").forEach((button) => {
+        button.addEventListener("click", () => toggleTag(button.dataset.tag));
+      });
+    }
+
+    function toggleTag(tag) {
+      const tags = parseTags(recipeTags.value);
+      const exists = tags.some((current) => current.toLowerCase() === tag.toLowerCase());
+      recipeTags.value = exists
+        ? tags.filter((current) => current.toLowerCase() !== tag.toLowerCase()).join(", ")
+        : [...tags, tag].join(", ");
+      renderTagCloud();
+      recipeTags.focus();
+    }
+
+    function getUsedTags() {
+      const normalized = new Map();
+      state.recipes.flatMap((recipe) => recipe.tags || []).forEach((tag) => {
+        const clean = String(tag).trim();
+        if (clean) normalized.set(clean.toLowerCase(), clean);
+      });
+      return [...normalized.values()].sort((a, b) => a.localeCompare(b, "ru"));
+    }
+
+    function parseTags(value) {
+      const seen = new Set();
+      return String(value || "")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => {
+          const key = tag.toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+    }
+
+    function tagListTemplate(tags = []) {
+      const clean = parseTags(tags.join(", "));
+      if (!clean.length) return "";
+      return `<div class="tag-list">${clean.map((tag) => `<span class="tag-pill">${escapeHtml(tag)}</span>`).join("")}</div>`;
+    }
+
+    function ratingOptions(selected = "") {
+      const options = ['<option value="">Без оценки</option>'];
+      for (let value = 1; value <= 10; value += 1) {
+        options.push(`<option value="${value}" ${String(selected) === String(value) ? "selected" : ""}>${value} / 10</option>`);
+      }
+      return options.join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeAttribute(value) {
+      const text = String(value || "").trim();
+      if (!/^https?:\/\//i.test(text)) return "#";
+      return escapeHtml(text);
+    }
+
+    recipeRating.innerHTML = ratingOptions();
+    renderStats();
+    renderRecent();
+    renderTagCloud();
+  </script>
+</body>
+</html>
